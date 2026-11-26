@@ -5,11 +5,11 @@ var path = require("path");
 const port = process.env.PORT || 3000;
 
 
-require("dotenv").config({ path: "./config.env" }); 
-const { MongoClient, ObjectId } = require("mongodb"); 
-const uri = process.env.MONGODB_PREFIX + process.env.MONGODB_USERNAME + ":" + 
-process.env.MONGODB_PASSWORD + process.env.MONGODB_URL; 
-const client = new MongoClient(uri); 
+require("dotenv").config({ path: "./config.env" });
+const { MongoClient, ObjectId } = require("mongodb");
+const uri = process.env.MONGODB_PREFIX + process.env.MONGODB_USERNAME + ":" +
+    process.env.MONGODB_PASSWORD + process.env.MONGODB_URL;
+const client = new MongoClient(uri);
 const db = client.db("LessonsDB");
 
 app.use(express.json());
@@ -27,9 +27,9 @@ app.listen(port, function () {
 
 
 app.get("/lessons", async function (request, response) {
-   let collection = await db.collection("Lessons");
-   let results = await collection.find({}).toArray();
-   response.send(results);
+    let collection = await db.collection("Lessons");
+    let results = await collection.find({}).toArray();
+    response.send(results);
 });
 
 var publicPath = path.resolve(__dirname, "images");
@@ -42,35 +42,35 @@ app.use("/images", function (request, response) {
 
 app.post("/orders", async function (request, response) {
     var order = request.body;
-    console.log("New Order received: " 
-        + "\nCustomer: " + order.name 
+    console.log("New Order received: "
+        + "\nCustomer: " + order.name
         + "\nPhoneNo: " + order.phone
     );
     console.log();
     console.log("Order Details:");
-    
-    order.lessons.forEach(lesson => {
-        console.log(
-            "ID: " + lesson.id +
-            "\nTitle: " + lesson.title +
-            "\nPrice: £" + lesson.price +
-            "\nQuantity: " + lesson.quantity
-        );
-        console.log();
-    });
+
+    order.lessons.forEach(lesson => {
+        console.log(
+            "ID: " + lesson.id +
+            "\nTitle: " + lesson.title +
+            "\nPrice: £" + lesson.price +
+            "\nQuantity: " + lesson.quantity
+        );
+        console.log();
+    });
 
     let collection = await db.collection("Orders");
     let result = await collection.insertOne(order);
     response.send(result);
 });
 
-app.put("/lessons/:_id" , async function(request, response) {
+app.put("/lessons/:_id", async function (request, response) {
 
     var body = request.body;
     let collection = await db.collection("Lessons");
     let tempid = request.params._id;
 
-    const query = { 
+    const query = {
         _id: new ObjectId(tempid)
     };
     const updates = {
@@ -79,10 +79,20 @@ app.put("/lessons/:_id" , async function(request, response) {
     result = await collection.updateOne(query, updates);
     response.send(result);
     console.log(result);
-    
+
 });
 
-app.use(function (request, response, next) {
-    response.status(404).send("Request not recognised");
+app.delete("/orders/:id", async function (req, res) {
+    const query = { _id: new ObjectId(req.params.id) };
+    const collection = db.collection("Orders");
+    let result = await collection.deleteOne(query);
+    console.log(result);
+    res.send(result).status(200);
+
 });
+
+
+    app.use(function (request, response, next) {
+        response.status(404).send("Request not recognised");
+    });
 
