@@ -4,7 +4,7 @@ var app = express();
 var path = require("path");
 const port = process.env.PORT || 3000;
 
-
+// Load environment variables from config.env file
 require("dotenv").config({ path: "./config.env" });
 const { MongoClient, ObjectId } = require("mongodb");
 const uri = process.env.MONGODB_PREFIX + process.env.MONGODB_USERNAME + ":" +
@@ -15,7 +15,7 @@ const db = client.db("LessonsDB");
 app.use(express.json());
 app.use(cors());
 
-
+// Middleware to log incoming requests
 app.use(function (request, response, next) {
     console.log("In comes a request to " + request.method + " to URL " + request.url);
     next();
@@ -25,7 +25,7 @@ app.listen(port, function () {
     console.log("App started on port " + port);
 });
 
-
+// Route to get all lessons from the database
 app.get("/lessons", async function (request, response) {
     let collection = await db.collection("Lessons");
     let results = await collection.find({}).toArray();
@@ -40,6 +40,7 @@ app.use("/images", function (request, response) {
     response.status(404).send("images not found");
 });
 
+// Route to handle new orders
 app.post("/orders", async function (request, response) {
     var order = request.body;
     console.log("New Order received: "
@@ -64,6 +65,7 @@ app.post("/orders", async function (request, response) {
     response.send(result);
 });
 
+// Route to update a lesson by ID
 app.put("/lessons/:_id", async function (request, response) {
 
     var body = request.body;
@@ -81,7 +83,7 @@ app.put("/lessons/:_id", async function (request, response) {
     console.log(result);
 
 });
-
+// Route to delete an order by ID
 app.delete("/orders/:id", async function (req, res) {
     const query = { _id: new ObjectId(req.params.id) };
     const collection = db.collection("Orders");
@@ -90,7 +92,6 @@ app.delete("/orders/:id", async function (req, res) {
     res.send(result).status(200);
 
 });
-
 
     app.use(function (request, response, next) {
         response.status(404).send("Request not recognised");
