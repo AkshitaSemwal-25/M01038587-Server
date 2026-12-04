@@ -83,6 +83,32 @@ app.put("/lessons/:_id", async function (request, response) {
     console.log(result);
 
 });
+
+// Route to search for lessons based on a query
+
+app.get("/search", async function (request, response) {
+    const searchQuery = request.query.search;
+// Check if searchQuery is provided
+    if(searchQuery) {
+        const collection = await db.collection("Lessons");
+
+        const query = {
+            $or: [
+                { title: { $regex: searchQuery, $options: "i" } },
+                { location: { $regex: searchQuery, $options: "i" } },
+                { $expr: { $regexMatch: { input:{ $toString: "$Price"}, regex: searchQuery, options: "i" } } },
+                { $expr: { $regexMatch: { input:{ $toString: "$Availability"}, regex: searchQuery, options: "i" } } }
+            ]
+        };
+        // Execute the query and return the results
+        const results = await collection.find(query).toArray();
+        response.send(results);
+    }
+});
+
+
+
+
 // Route to delete an order by ID
 app.delete("/orders/:id", async function (req, res) {
     const query = { _id: new ObjectId(req.params.id) };
